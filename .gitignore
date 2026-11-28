@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.git/
+out/*.log
+# internal working files, not part of the release
+SECTION*_draft.md
+PAPER_skeleton.md
+REPORT_week1.md
+CONSISTENCY_AUDIT.md
+CROSSREF_checklist.md
+REFERENCE_VERIFICATION.md
+SUBMISSION_CHECKLIST.md
+COVER_LETTER.md

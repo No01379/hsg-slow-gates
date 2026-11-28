@@ -1,0 +1,4 @@
+numpy>=1.26
+matplotlib>=3.8
+# 本机探针用不到 torch；L40 上跑多通道/主对照时再装
+# torch>=2.3
