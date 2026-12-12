@@ -2,7 +2,7 @@
 
 Code and data for the manuscript
 
-> Liu, Sun, Wang, Chen, *Slow gates need slow updates: timescale separation in hysteretic slow-state gated units*, submitted to Neurocomputing.
+> Liu, Sun, Wang, Chen, *When does a slow-state gate work? Placement, timescale and detection cost*, submitted to Neurocomputing.
 
 ## What this repository contains
 

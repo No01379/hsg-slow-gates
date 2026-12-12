@@ -11,3 +11,15 @@ CROSSREF_checklist.md
 REFERENCE_VERIFICATION.md
 SUBMISSION_CHECKLIST.md
 COVER_LETTER.md
+# working notes, not part of the release
+NUMBERS_SINGLE_SOURCE.md
+STALE_NUMBERS_LIST.md
+STATUS_*.md
+SUBMISSION_FORM_ANSWERS.md
+*.zip
+data/
+out/*.log
+out/*.npy
+out/DONE
+out/*.md
+out/fig9_new.json

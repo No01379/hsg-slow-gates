@@ -1,6 +1,6 @@
 # Supplementary material
 
-**Manuscript:** *Slow gates need slow updates: timescale separation in hysteretic slow-state gated units*
+**Manuscript:** *When does a slow-state gate work? Placement, timescale and detection cost*
 
 ---
 
