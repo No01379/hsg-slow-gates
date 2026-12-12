@@ -759,11 +759,11 @@ The authors declare that they have no known competing financial interests or per
 
 ## Data availability
 
-The code, the trained configurations and all raw result tables, including per-seed values for every figure, are archived at https://github.com/No01379/hsg-slow-gates under the tag v1.0, which identifies the exact version used here. They are also provided to reviewers on request.
+The code, the trained configurations and all raw result tables, including per-seed values for every figure, are archived at https://github.com/No01379/hsg-slow-gates under the tag v2.0, which identifies the exact version used here. They are also provided to reviewers on request.
 
 ## Declaration of generative AI use
 
-During the preparation of this work the authors used DeepSeek Harness to assist with drafting and language editing. After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the publication.
+During the preparation of this work the authors used generative AI tools (DeepSeek and Gemini) to assist with drafting and language editing. The tools were not used to generate references, to produce or alter figures, or to collect data. Every one of the 44 references was checked against its DOI or arXiv record by the authors; every figure was produced by the authors' own code from the raw result files archived in the data availability statement; and every number reported in the text and tables was recomputed from those files during the final preparation of the manuscript. After using these tools, the authors reviewed and edited the content as needed and take full responsibility for the content of the publication.
 
 ## References
 
