@@ -11,22 +11,33 @@ OPS = {r'\odot':'⊙',r'\otimes':'⊗',r'\cdot':'·',r'\times':'×',r'\le':'≤'
        r'\ge':'≥',r'\geq':'≥',r'\ne':'≠',r'\neq':'≠',r'\in':'∈',r'\to':'→',r'\mapsto':'↦',
        r'\approx':'≈',r'\ldots':'…',r'\dots':'…',r'\infty':'∞',r'\partial':'∂',r'\circ':'∘',
        r'\ll':'≪',r'\gg':'≫',r'\pm':'±',r'\arg\max':'argmax',r'\arg\min':'argmin',r'\min':'min',r'\max':'max',r'\ln':'ln',r'\log':'log',
-       r'\exp':'exp',r'\quad':'  ',r'\qquad':'    ',r'\sqrt':'√',r'\sum':'Σ',r'\prod':'∏'}
+       r'\exp':'exp',r'\quad':'  ',r'\qquad':'    ',r'\sqrt':'√',r'\sum':'Σ',r'\prod':'∏',
+       r'\equiv':'≡',r'\sim':'∼',r'\simeq':'≃',r'\propto':'∝',r'\subset':'⊂',r'\subseteq':'⊆',
+       r'\cup':'∪',r'\cap':'∩',r'\emptyset':'∅',r'\forall':'∀',r'\exists':'∃',r'\mid':'|',
+       r'\Vert':'‖',r'\|':'‖',r'\langle':'⟨',r'\rangle':'⟩',r'\nabla':'∇',r'\perp':'⊥',
+       r'\leftarrow':'←',r'\rightarrow':'→',r'\Rightarrow':'⇒',r'\Leftrightarrow':'⇔',
+       r'\mathbf':'',r'\mathcal':'',r'\hat':'',r'\bar':'',r'\tilde':'',r'\mathrm':'',
+       r'\prime':'′',r'\ast':'∗',r'\star':'⋆',r'\ell':'ℓ',r'\hbar':'ℏ'}
 
 def tex2uni(s):
     s=s.strip()
+    s=s.replace(r'\{','\x01').replace(r'\}','\x02')
     if s.startswith('$'): s=s[1:]
     if s.endswith('$'): s=s[:-1]
     # 先清掉间距与定界命令（避免 \le 吃掉 \left 的前两个字符）
+    s=s.replace(r'\leftarrow','←').replace(r'\rightarrow','→').replace(r'\Leftarrow','⇐').replace(r'\Rightarrow','⇒')
+    s=re.sub(r'\\\\\[\d*\.?\d*pt\]',' ',s)
     for cmd in [r'\left',r'\right',r'\!',r'\,',r'\;',r'\:',r'\quad',r'\qquad',r'\displaystyle']:
         s=s.replace(cmd,' ')
     # cases 环境
     m=re.search(r'\\begin\{cases\}(.*?)\\end\{cases\}', s, re.S)
     if m:
         body=m.group(1)
+        body=re.sub(r'\\\\\s*\[[^\]]*\]',' ',body)
         rows=[r.strip() for r in body.split(r'\\') if r.strip()]
         out=[]
         for r in rows:
+            r=re.sub(r'^\s*\[[^\]]*\]\s*','',r)
             if '&' in r:
                 val,cond=r.split('&',1); out.append(f"{val.strip()} if {cond.strip().rstrip(',')} ")
             else: out.append(r.rstrip(','))
@@ -36,12 +47,17 @@ def tex2uni(s):
     s=re.sub(r'\\mathbb\{([^{}]*)\}',r'\1',s)
     s=re.sub(r'\\operatorname\{([^{}]*)\}',r'\1',s)
     for k,v in sorted({**OPS,**GREEK}.items(),key=lambda x:-len(x[0])): s=s.replace(k,v)
-    s=re.sub(r'\\frac\{([^{}]*)\}\{([^{}]*)\}',r'(\1)/(\2)',s)
+    for _ in range(4):
+        s=re.sub(r'_\{([^{}]*)\}',r'_\1',s)
+        s=re.sub(r'\^\{([^{}]*)\}',r'^\1',s)
+        s=re.sub(r'\\frac\{([^{}]*)\}\{([^{}]*)\}',r'(\1)/(\2)',s)
+        s=re.sub(r'\\dfrac\{([^{}]*)\}\{([^{}]*)\}',r'(\1)/(\2)',s)
+    s=re.sub(r'\\tfrac\{([^{}]*)\}\{([^{}]*)\}',r'(\1)/(\2)',s)
     s=re.sub(r'_\{([^{}]*)\}',r'_\1',s); s=re.sub(r'\^\{([^{}]*)\}',r'^\1',s)
     s=re.sub(r'\\[a-zA-Z]+','',s)
     s=s.replace('{','').replace('}','').replace('\\','')
     s=re.sub(r'\s+',' ',s)
-    return s.strip()
+    return s.replace('\x01','{').replace('\x02','}').strip()
 
 def add_inline(p, text, bold=False, italic=False):
     """支持 **粗体**、*斜体*、$公式$ 的嵌套。"""
