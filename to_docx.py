@@ -56,11 +56,13 @@ def tex2uni(s):
     s=re.sub(r'_\{([^{}]*)\}',r'_\1',s); s=re.sub(r'\^\{([^{}]*)\}',r'^\1',s)
     s=re.sub(r'\\[a-zA-Z]+','',s)
     s=s.replace('{','').replace('}','').replace('\\','')
+    s=s.replace('`','')
     s=re.sub(r'\s+',' ',s)
     return s.replace('\x01','{').replace('\x02','}').strip()
 
 def add_inline(p, text, bold=False, italic=False):
     """支持 **粗体**、*斜体*、$公式$ 的嵌套。"""
+    text = text.replace('`', '')
     for part in re.split(r'(\*\*.+?\*\*)', text):
         if not part: continue
         if part.startswith('**') and part.endswith('**') and len(part) > 4:
@@ -68,11 +70,21 @@ def add_inline(p, text, bold=False, italic=False):
         for tk in re.split(r'(\$[^$]+\$|\*[^*]+\*)', part):
             if not tk: continue
             if tk.startswith('$') and tk.endswith('$') and len(tk) > 2:
-                r = p.add_run(tex2uni(tk)); r.italic = True; r.bold = bold
+                mm=re.fullmatch(r'\$\^\{(.+)\}\$', tk)
+                if mm:
+                    r = p.add_run(mm.group(1)); r.font.superscript = True; r.bold = bold
+                else:
+                    r = p.add_run(tex2uni(tk)); r.italic = True; r.bold = bold
             elif tk.startswith('*') and tk.endswith('*') and len(tk) > 2:
                 add_inline(p, tk[1:-1], bold=bold, italic=True)
             else:
-                r = p.add_run(tk); r.bold = bold; r.italic = italic
+                for seg in re.split(r'(\^[A-Za-z0-9,*]+)', tk):
+                    if not seg: continue
+                    if seg.startswith('^') and len(seg) > 1:
+                        r = p.add_run(seg[1:]); r.font.superscript = True
+                        r.bold = bold; r.italic = italic
+                    else:
+                        r = p.add_run(seg); r.bold = bold; r.italic = italic
 
 doc=Document()
 st=doc.styles['Normal']; st.font.name='Calibri'; st.font.size=Pt(10.5)
@@ -105,8 +117,8 @@ while i<len(lines):
             buf.append(lines[i]); i+=1
         i+=1
         raw=' '.join(buf)
-        tag=re.search(r'\\tag\{(\d+)\}',raw)
-        body=re.sub(r'\\tag\{\d+\}','',raw)
+        tag=re.search(r'\\tag\{([0-9a-zA-Z]+)\}',raw)
+        body=re.sub(r'\\tag\{[0-9a-zA-Z]+\}','',raw)
         p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER
         r=p.add_run(tex2uni(body)); r.italic=True; r.font.size=Pt(11)
         if tag: p.add_run('    (%s)'%tag.group(1))
@@ -141,8 +153,8 @@ while i<len(lines):
         inner=s.lstrip('> ').strip()
         if inner.startswith('$$') and inner.endswith('$$'):
             raw=inner.strip('$')
-            tag=re.search(r'\\tag\{(\d+)\}',raw)
-            body=re.sub(r'\\tag\{\d+\}','',raw)
+            tag=re.search(r'\\tag\{([0-9a-zA-Z]+)\}',raw)
+            body=re.sub(r'\\tag\{[0-9a-zA-Z]+\}','',raw)
             p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER
             p.paragraph_format.left_indent=Cm(0.8)
             r=p.add_run(tex2uni(body)); r.italic=True; r.font.size=Pt(11)
@@ -156,6 +168,13 @@ while i<len(lines):
         txt=re.sub(r'^([-*]|\d+\.)\s+','',s)
         style='List Number' if re.match(r'^\d+\.',s) else 'List Bullet'
         p=doc.add_paragraph(style=style); add_inline(p,txt); i+=1; continue
+    # 图注/表注
+    if re.match(r'^\*\*(Figure|Table) \d', s):
+        p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.JUSTIFY
+        p.paragraph_format.space_before=Pt(4); p.paragraph_format.space_after=Pt(10)
+        add_inline(p,s)
+        for r in p.runs: r.font.size=Pt(9)
+        i+=1; continue
     # 普通段
     p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.JUSTIFY
     add_inline(p,s); i+=1

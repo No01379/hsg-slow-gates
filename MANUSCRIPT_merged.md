@@ -191,8 +191,8 @@ where $n_t$ is the number of wrong examples in the batch, $r_{\mathrm{ref}} \in 
 Two details are needed to train a discrete gate. Straight-through estimation [33]. The forward pass uses the hard gate (4); the backward pass uses a sigmoid surrogate centred between the two thresholds,
 
 $$
-\frac{\partial p}{\partial s} \;\approx\; \frac{1}{k}\,\sigma'\!\left(\frac{s - \bar\theta}{k}\right),
-\qquad \bar\theta = \tfrac{1}{2}(\theta_{\mathrm{on}} + \theta_{\mathrm{off}}),
+\frac{\partial p}{\partial s} \;\approx\; \frac{1}{k}\,\sigma'\!\left(\frac{s - θ̄}{k}\right),
+\qquad θ̄ = \tfrac{1}{2}(\theta_{\mathrm{on}} + \theta_{\mathrm{off}}),
 \tag{7}
 
 $$
@@ -449,7 +449,7 @@ We swept $K \in \{2,3,5,8,10,16,20\}$ with $B = 40$ over three seeds, using the 
 
 ![Figure 4](out/k_law5.png)
 
-**Figure 4.** Left: measured recovery time against $K$ (points) and the first-order prediction $K/(\hat q - r_{\mathrm{ref}})$ (dashed), with $\hat q$ measured in the same runs. Right: block accuracy, measured, against the first-order expression $(1-q_0) - (q-q_0)T_{\mathrm{rec}}/B$. Three seeds, $B = 40$, $r_{\mathrm{ref}} = 0.35$. The dashed lines are not fitted; the quantities taken from the data are $\hat q$ (left) and $\hat q$ together with $q_0$ (right).
+**Figure 4.** Left: measured recovery time against $K$ (points) and the first-order prediction $K/(\hat q - r_{\mathrm{ref}})$ (dashed), with $\hat q$ measured in the same runs. Right: block accuracy, measured, against the first-order expression $(1-q_0) - (\hat q-q_0)T_{\mathrm{rec}}/B$, with $\hat q$ the same measured error rate. Three seeds, $B = 40$, $r_{\mathrm{ref}} = 0.35$. The dashed lines are not fitted; the quantities taken from the data are $\hat q$ (left) and $\hat q$ together with $q_0$ (right).
 
 **Table 6.** Recovery time and block accuracy against $K$, three seeds, $B = 40$, $r_{\mathrm{ref}} = 0.35$.
 | $K$ | $\hat q$ | $T_{\mathrm{rec}}$ (measured) | $K/(\hat q - r_{\mathrm{ref}})$ | Acc (measured) |
@@ -648,7 +648,7 @@ The argument assumes a linear readout. With a two-layer nonlinear readout the ga
 
 ![Figure 9](out/fig8_absorption.png)
 
-**Figure 9.** Ten-class MNIST under four gate regimes (matched protocol: 20,000 images, two epochs). Fixed gates, uniform or heterogeneous, are absorbed; only a gate that changes every batch destroys the representation. The three static regimes land within $0.010$ of one another ($0.923$, $0.924$ and $0.933$, three seeds each), which is the absorption the next section explains. A fixed gate (uniform *or* heterogeneous) is invisible to the network, exactly as (18) predicts. When the gate is instead forced on from initialization and the readout must re-fit from scratch, we observe 0.902 against a 0.952 baseline at five epochs: a transient optimization cost, not a representational limit, and it disappears as training proceeds. This result corrects a natural but wrong reading of our earlier experiments. A heterogeneous gate is not inherently destructive; what is destructive is a heterogeneous gate that *keeps changing* — the fourth row.
+**Figure 9.** Ten-class MNIST under four gate regimes (matched protocol: 20,000 images, two epochs). Fixed gates, uniform or heterogeneous, are absorbed; only a gate that changes every batch destroys the representation. The three static regimes land within $0.010$ of one another ($0.923$, $0.924$ and $0.933$, three seeds each), which is the absorption that Section 7.2 explains. A fixed gate (uniform *or* heterogeneous) is invisible to the network, exactly as (18) predicts. When the gate is instead forced on from initialization and the readout must re-fit from scratch, we observe 0.902 against a 0.952 baseline at five epochs: a transient optimization cost, not a representational limit, and it disappears as training proceeds. This result corrects a natural but wrong reading of our earlier experiments. A heterogeneous gate is not inherently destructive; what is destructive is a heterogeneous gate that *keeps changing* — the fourth row.
 
 ## 7.3 Non-stationarity, and why it is the real constraint
 
