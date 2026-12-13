@@ -168,13 +168,6 @@ while i<len(lines):
         txt=re.sub(r'^([-*]|\d+\.)\s+','',s)
         style='List Number' if re.match(r'^\d+\.',s) else 'List Bullet'
         p=doc.add_paragraph(style=style); add_inline(p,txt); i+=1; continue
-    # 图注/表注
-    if re.match(r'^\*\*(Figure|Table) \d', s):
-        p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.JUSTIFY
-        p.paragraph_format.space_before=Pt(4); p.paragraph_format.space_after=Pt(10)
-        add_inline(p,s)
-        for r in p.runs: r.font.size=Pt(9)
-        i+=1; continue
     # 普通段
     p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.JUSTIFY
     add_inline(p,s); i+=1
